@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koushik Ishaan Roy – AI Reel Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--p:#1a1240;--b:#3a2a7a;--g:#ffd400;--t:#f5f3ff;--m:#a79fd0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,"Hind Siliguri",system-ui,sans-serif;background:radial-gradient(circle at 20% 0,#3b0a6b,#0d0626 55%);color:var(--t);min-height:100vh;padding:14px}
+header{max-width:1100px;margin:0 auto 12px}
+h1{font-size:1.2rem}h1 span{color:var(--g)}
+.wrap{max-width:1100px;margin:auto;display:grid;gap:14px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}.pv{position:sticky;top:14px}}
+.box{background:var(--p);border:1px solid var(--b);border-radius:16px;padding:14px}
+canvas{width:100%;max-height:68vh;object-fit:contain;display:block;border-radius:12px;background:#000}
+h2{font-size:.95rem;margin:16px 0 8px;color:var(--g)}h2:first-child{margin-top:0}
+textarea,input[type=text],input[type=number],select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--b);background:#0f0a2c;color:var(--t);font:inherit;font-size:.88rem}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.row3{display:grid;grid-template-columns:1fr 1.4fr 44px;gap:6px;margin-top:6px}
+button{cursor:pointer;font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 8px;font-size:.86rem;background:var(--g);color:#1a1240}
+button:disabled{opacity:.4;cursor:not-allowed}
+.big{width:100%;margin-top:6px;padding:14px;font-size:1rem;background:linear-gradient(90deg,#ec4899,#8b5cf6);color:#fff}
+.sm,.sc button{background:#0f0a2c;color:var(--t);border:1px solid var(--b);padding:6px 10px;font-size:.78rem}
+.wa{background:#25d366;color:#052e16}
+.ctl{display:flex;gap:8px;align-items:center;margin:10px 0}.ctl input{flex:1}.ctl button{padding:8px 12px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sc{background:#0f0a2c;border:1px solid var(--b);border-radius:12px;padding:10px;margin-bottom:8px}
+.sc.on{border-color:var(--g)}.sc input,.sc select{margin-top:6px}
+.sh{display:flex;justify-content:space-between;align-items:center;font-size:.85rem}
+.up{display:flex;align-items:center;justify-content:center;background:var(--b);border-radius:10px;cursor:pointer;margin-top:6px}
+.hint,#log{font-size:.74rem;color:var(--m);margin-top:8px;line-height:1.5}
+label.c{display:flex;gap:8px;align-items:center;font-size:.85rem;margin:6px 0}
+.lab{font-size:.76rem;color:var(--m);margin:8px 0 3px;display:block}
+input[type=range]{width:100%}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000d;border:1px solid var(--g);padding:10px 16px;border-radius:999px;font-size:.86rem;opacity:0;transition:.3s;pointer-events:none;max-width:92%;text-align:center}
+#toast.show{opacity:1}
+</style></head><body>
+<header><h1>🎬 <span>Koushik Ishaan Roy</span> · AI Reel Studio</h1></header>
+<div class="wrap">
+ <div class="pv box">
+  <canvas id="cv" width="720" height="1280"></canvas>
+  <div class="ctl"><button id="pl">▶ Play</button><input type="range" id="sk" min="0" max="1000" value="0"><span id="tm" style="font-size:.8rem">0:00</span></div>
+  <div class="acts"><button id="ex">⬇ Make &amp; Download</button><button id="sh" disabled>📤 Share video</button><button id="cp">🔗 Copy link only</button><button id="wa" class="wa">WhatsApp</button></div>
+  <p class="hint">Download makes the finished video file (MP4 where your browser supports it, otherwise WebM). The link carries your script, scenes and style only. Pictures and voice can't fit inside a link.</p>
+ </div>
+ <div class="box">
+  <h2>1. Type your idea</h2>
+  <textarea id="pr" placeholder="Example: 5 tips to reduce sun tan. Wash your face daily. Use sunscreen. Drink more water. Be patient."></textarea>
+  <div class="row"><select id="pf"><option value="reel">Instagram Reel / Shorts 9:16</option><option value="yt">YouTube 16:9</option><option value="fb">Facebook post 4:5</option></select>
+  <select id="sd"><option value="explainer">Explainer (cream)</option><option value="neon">Neon (purple)</option><option value="news">News (ticker)</option><option value="bold">Bold (yellow)</option></select></div>
+  <button class="big" id="au">✨ Auto-make my video</button><div id="log"></div>
+  <h2>2. Edit scenes</h2><div id="sc"></div><div class="row"><button class="sm" id="ad">＋ Add text scene</button><label class="sm up" style="padding:9px;margin:0">🎞 Add photos / videos<input type="file" id="mm" multiple accept="image/*,video/*" hidden></label></div>
+  <h2>3. Voice &amp; music</h2>
+  <div class="row"><button id="rc">🎙 Record voice</button><button id="tts" class="sm">🔊 Preview AI voice</button></div>
+  <span class="lab">Upload voice-over</span><input type="file" id="vf" accept="audio/*">
+  <span class="lab">Upload background music</span><input type="file" id="mf" accept="audio/*">
+  <div class="row"><div><span class="lab">Voice volume</span><input type="range" id="vv" min="0" max="150" value="100"></div><div><span class="lab">Music volume</span><input type="range" id="mv" min="0" max="100" value="25"></div></div>
+  <p class="hint">The AI voice preview plays only on your device and can't be saved into the video. To put a voice in the video, record it or upload it.</p>
+  <h2>4. Brand</h2>
+  <input type="text" id="nm"><span class="lab">Picture / video darkness (keeps text readable)</span><input type="range" id="dk" min="0" max="80" value="40"><label class="c"><input type="checkbox" id="cap" checked> Word-highlight captions</label><label class="c"><input type="checkbox" id="wm" checked> Show my name on video</label>
+  <h2>5. Free AI tools</h2>
+  <button class="sm" id="cs">📋 Copy my script</button><div id="tl"></div>
+  <div class="row"><input type="text" id="tn" placeholder="Tool name"><input type="text" id="tu" placeholder="https://…"></div><button class="sm" id="ta">＋ Add a tool</button>
+  <p class="hint">"Open" copies your script, then opens the tool. Make an image, voice, music or clip there, download it, and bring it back with the upload buttons. Check each tool's free limits and licence before using its output commercially.</p>
+ </div>
+</div>
+<div id="toast"></div>
+<script>
+const $=i=>document.getElementById(i),cv=$("cv"),g=cv.getContext("2d");
+const PF={reel:[720,1280],yt:[1280,720],fb:[864,1080]};
+const P={explainer:{b:["#f5f1ea","#efe7da"],t:"#1a1a1a",a:"#e8702a",h:"#e8702a",n:0,cb:"#fff",ct:"#1a1a1a"},neon:{b:["#12033a","#4a0e7a"],t:"#fff",a:"#ec4899",h:"#22d3ee",n:0,cb:"rgba(0,0,0,.6)",ct:"#fff"},news:{b:["#0b1b3a","#14346b"],t:"#fff",a:"#e11d48",h:"#fde047",n:1,cb:"",ct:"#fff"},bold:{b:["#111","#1f2937"],t:"#fff",a:"#ffd400",h:"#ffd400",n:0,cb:"rgba(255,255,255,.12)",ct:"#fff"}};
+const MOT=["pop","slide","zoom","type","fade"],FF='"Poppins","Hind Siliguri","Noto Sans Bengali","Segoe UI",sans-serif';
+let st={pf:"reel",sd:"explainer",nm:"Koushik Ishaan Roy",cap:true,wm:true},SC=[],cur=0,T=0,playing=false,t0=0,raf=0,rec=null,BLOB=null,EXT="webm";
+const ez=x=>1-Math.pow(1-x,3),ob=x=>{const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const total=()=>SC.reduce((a,s)=>a+s.d,0),startOf=i=>SC.slice(0,i).reduce((a,s)=>a+s.d,0);
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),3000)}
+function at(t){let a=0;for(let i=0;i<SC.length;i++){if(t<a+SC[i].d||i===SC.length-1)return[i,Math.max(0,t-a)];a+=SC[i].d}return[0,0]}
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function lines(ws,mw){const sp=g.measureText(" ").width,o=[];let c=[],w=0;ws.forEach(t=>{const tw=g.measureText(t).width;if(c.length&&w+sp+tw>mw){o.push(c);c=[];w=0}w+=(c.length?sp:0)+tw;c.push({t,w:tw})});if(c.length)o.push(c);return o}
+function cover(im,W,H){const iw=im.videoWidth||im.width,ih=im.videoHeight||im.height,s=Math.max(W/iw,H/ih),sw=W/s,sh=H/s;g.drawImage(im,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,W,H)}
+
+function draw(t){
+ const[W,H]=PF[st.pf];if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ const p=P[st.sd],u=Math.min(W,H)/720,[si,lt]=at(t),s=SC[si];
+ const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,p.b[0]);bg.addColorStop(1,p.b[1]);g.fillStyle=bg;g.fillRect(0,0,W,H);
+ if(st.sd==="neon"){g.fillStyle="#fff";for(let k=0;k<70;k++){g.globalAlpha=.3+.5*Math.abs(Math.sin(t*2+k));g.fillRect(k*977%W,k*613%H,2*u,2*u)}g.globalAlpha=1}
+ if(st.sd==="explainer"){const r=g.createRadialGradient(W/2,0,10,W/2,H*.2,W*.8);r.addColorStop(0,"rgba(232,112,42,.25)");r.addColorStop(1,"rgba(232,112,42,0)");g.fillStyle=r;g.fillRect(0,0,W,H)}
+ if(!s)return;
+ const md=s.vid||s.img;if(md&&(!s.vid||s.vid.readyState>=2)){cover(md,W,H);g.fillStyle=`rgba(0,0,0,${$("dk").value/100})`;g.fillRect(0,0,W,H)}
+ const tc=(s.img||s.vid)?"#fff":p.t,ml=60*u,mw=W-2*ml,mh=H*(p.n?.32:.34),words=(s.h||"").split(/\s+/).filter(Boolean);
+ let fs=(W>H?92:84)*u,L,lh;g.textBaseline="middle";
+ for(;;){g.font=`800 ${fs}px ${FF}`;L=lines(words,mw);lh=fs*1.2;if(L.length*lh<=mh||fs<28*u)break;fs-=4*u}
+ const sp=g.measureText(" ").width,y0=(p.n?H*.32:H*.4)-L.length*lh/2,nw=words.length,tot=(s.h||"").length;
+ let k=0,sh=0;const shown=s.m==="type"?Math.floor(Math.min(1,Math.max(0,(lt-.2)/Math.min(s.d*.6,2.5)))*tot):1e9;
+ L.forEach((ln,li)=>{const lw=ln.reduce((a,o)=>a+o.w,0)+(ln.length-1)*sp;let x=p.n?ml:(W-lw)/2;const y=y0+li*lh+lh/2;
+  ln.forEach(o=>{const last=k===nw-1,d=(s.m==="zoom"||s.m==="fade")?0:k*.12,q=Math.min(1,Math.max(0,(lt-.15-d)/.4));
+   let a=q,sc=1,dy=0,txt=o.t;
+   if(s.m==="pop")sc=ob(q);else if(s.m==="slide")dy=(1-ez(q))*60*u;else if(s.m==="zoom")sc=1.25-.25*ez(q)+lt*.01;else if(s.m==="type"){a=1;txt=o.t.slice(0,Math.max(0,shown-sh))}
+   sh+=o.t.length+1;
+   if(a>0&&txt){g.save();g.globalAlpha=a;g.translate(x+o.w/2,y+dy);g.scale(sc,sc);g.fillStyle=last?p.h:tc;g.shadowColor="rgba(0,0,0,.3)";g.shadowBlur=8*u;g.shadowOffsetY=4*u;g.textAlign="left";g.font=`800 ${fs}px ${FF}`;g.fillText(txt,-o.w/2,0);g.restore()}
+   x+=o.w+sp;k++})});
+ if(s.l){const pq=Math.min(1,lt/.4);g.save();g.font=`800 ${32*u}px ${FF}`;const lw=g.measureText(s.l).width+56*u,ph=60*u,lx=p.n?ml:(W-lw)/2,ly=y0-90*u;
+  g.translate(lx+lw/2,ly+ph/2);const z=ob(pq);g.scale(z,z);g.globalAlpha=pq;rr(-lw/2,-ph/2,lw,ph,ph/2);g.fillStyle=p.a;g.fill();g.fillStyle="#fff";g.textAlign="center";g.fillText(s.l,0,2*u);g.restore()}
+ if(st.cap&&(s.c||s.h)){const txt=s.c||s.h;
+  if(p.n){const bh=90*u;g.fillStyle=p.a;g.fillRect(0,H-bh,W,bh);g.font=`700 ${34*u}px ${FF}`;g.fillStyle="#fff";g.textAlign="left";g.save();g.beginPath();g.rect(0,H-bh,W,bh);g.clip();g.fillText(txt,W-lt*200*u,H-bh/2);g.restore()}
+  else{const cw=txt.split(/\s+/),f2=34*u;g.font=`700 ${f2}px ${FF}`;const cl=lines(cw,W-180*u),csp=g.measureText(" ").width,lh2=f2*1.45,ph=cl.length*lh2+36*u,top=H*.8-ph/2,hi=Math.floor(Math.min(.999,lt/s.d)*cw.length);
+   const maxw=Math.max(...cl.map(l=>l.reduce((a,o)=>a+o.w,0)+(l.length-1)*csp))+60*u;rr((W-maxw)/2,top,maxw,ph,28*u);g.fillStyle=p.cb;g.fill();
+   let n=0;cl.forEach((l,li)=>{const lw=l.reduce((a,o)=>a+o.w,0)+(l.length-1)*csp;let x=(W-lw)/2;l.forEach(o=>{g.fillStyle=n===hi?p.h:p.ct;g.textAlign="left";g.fillText(o.t,x,top+18*u+li*lh2+lh2/2);x+=o.w+csp;n++})})}}
+ if(st.wm&&st.nm){g.font=`600 ${26*u}px ${FF}`;g.textAlign="right";g.fillStyle=(s.img||s.vid)?"#fff":p.t;g.globalAlpha=.85;g.fillText(st.nm,W-40*u,56*u);g.globalAlpha=1}
+ const fa=1-Math.min(1,lt/.25);if(fa>0){g.globalAlpha=fa;g.fillStyle=p.b[0];g.fillRect(0,0,W,H);g.globalAlpha=1}
+}
+function upd(){const[vi,vl]=at(T);syncVid(vi,vl);draw(T);const tt=total();$("sk").value=tt?T/tt*1000:0;const f=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");$("tm").textContent=f(T)+" / "+f(tt)}
+
+let AC,dest,mg,vg,cg;const mus=new Audio(),voi=new Audio();mus.loop=true;
+function aud(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();dest=AC.createMediaStreamDestination();mg=AC.createGain();vg=AC.createGain();cg=AC.createGain();cg.connect(dest);cg.connect(AC.destination);SC.forEach(x=>x.vid&&wire(x.vid));
+ [[mus,mg],[voi,vg]].forEach(([a,n])=>{const s=AC.createMediaElementSource(a);s.connect(n);n.connect(dest);n.connect(AC.destination)});vol()}
+function vol(){if(AC){mg.gain.value=$("mv").value/100;vg.gain.value=$("vv").value/100}}
+const has=a=>a.getAttribute("src");
+function stop(){playing=false;cancelAnimationFrame(raf);mus.pause();voi.pause();SC.forEach(x=>x.vid&&x.vid.pause());$("pl").textContent="▶ Play"}
+function play(r){aud();AC.resume();if(playing)stop();if(T>=total()-.05)T=0;playing=true;t0=performance.now()-T*1000;$("pl").textContent="⏸ Pause";
+ [mus,voi].forEach(a=>{if(has(a)){try{a.currentTime=a===mus&&a.duration?T%a.duration:T}catch(e){}a.play().catch(()=>{})}});
+ (function tick(){if(!playing)return;T=(performance.now()-t0)/1000;if(T>=total()){T=total();upd();stop();if(r&&rec&&rec.state==="recording")setTimeout(()=>rec.stop(),300);return}upd();raf=requestAnimationFrame(tick)})()}
+$("pl").onclick=()=>playing?stop():play(false);
+$("sk").oninput=e=>{stop();T=e.target.value/1000*total();upd()};
+
+function wire(v){if(AC&&!v._w){v._w=1;AC.createMediaElementSource(v).connect(cg)}}
+function syncVid(i,lt){const s=SC[i];SC.forEach(x=>{if(x.vid&&x!==s&&!x.vid.paused)x.vid.pause()});if(!s||!s.vid)return;const v=s.vid,vs=s.vs||0,tt=vs+(lt%Math.max(.1,(v.duration||1e9)-vs));
+ if(playing){if(v.paused){v.currentTime=tt;v.play().catch(()=>{})}}else if(Math.abs(v.currentTime-tt)>.05)v.currentTime=tt}
+function attach(s,f,cb){const url=URL.createObjectURL(f);s.img=s.vid=null;
+ if(f.type.startsWith("video")){const v=document.createElement("video");v.src=url;v.muted=!s.snd;v.loop=true;v.playsInline=true;v.preload="auto";v.onseeked=()=>{if(!playing)draw(T)};v.onloadeddata=()=>{s.vid=v;wire(v);v.currentTime=.01;cb&&cb(v)}}
+ else{const im=new Image();im.onload=()=>{s.img=im;cb&&cb(im)};im.src=url}}
+function copy(x){const t=document.createElement("textarea");t.value=x;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(e){}t.remove()}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function list(){$("sc").innerHTML=SC.map((s,i)=>`<div class="sc ${i===cur?"on":""}" data-i="${i}"><div class="sh"><b>Scene ${i+1}</b><span><button data-a="up">↑</button> <button data-a="dn">↓</button> <button data-a="del">✕</button></span></div>
+<input type="text" data-k="l" value="${esc(s.l)}" placeholder="Label (STEP 01)"><input type="text" data-k="h" value="${esc(s.h)}" placeholder="Big headline"><input type="text" data-k="c" value="${esc(s.c)}" placeholder="Caption line">
+<div class="row3"><input type="number" data-k="d" min="1" max="15" step=".5" value="${s.d}"><select data-k="m">${MOT.map(m=>`<option ${m===s.m?"selected":""}>${m}</option>`).join("")}</select><label class="up">🖼<input type="file" accept="image/*,video/*" data-k="media" hidden></label></div>${s.vid||s.img?`<div class="row"><label class="c"><input type="checkbox" data-k="snd" ${s.snd?"checked":""} ${s.vid?"":"disabled"}> 🔊 clip sound</label>${s.vid?`<input type="number" data-k="vs" min="0" step=".5" value="${s.vs||0}" title="Clip start (seconds)">`:"<span></span>"}</div><button data-a="rm" class="sm">Remove picture/clip</button>`:""}</div>`).join("")}
+$("sc").addEventListener("input",e=>{const el=e.target,k=el.dataset.k,c=el.closest(".sc");if(!k||k==="media")return;const i=+c.dataset.i;if(k==="snd"){SC[i].snd=el.checked;if(SC[i].vid)SC[i].vid.muted=!el.checked}else SC[i][k]=k==="d"?Math.max(1,+el.value||3):k==="vs"?Math.max(0,+el.value||0):el.value;cur=i;if(!playing){T=startOf(i)+Math.min(SC[i].d,1.2)}upd()});
+$("sc").addEventListener("change",e=>{const el=e.target;if(el.dataset.k!=="media"||!el.files[0])return;const i=+el.closest(".sc").dataset.i;attach(SC[i],el.files[0],()=>{cur=i;list();T=startOf(i)+1;upd()})});
+$("sc").addEventListener("click",e=>{const a=e.target.dataset.a;if(!a)return;const i=+e.target.closest(".sc").dataset.i;
+ if(a==="rm"){const x=SC[i];if(x.vid)x.vid.pause();x.vid=x.img=null;x.snd=0}else if(a==="del"&&SC.length>1)SC.splice(i,1);else if(a==="up"&&i>0)[SC[i-1],SC[i]]=[SC[i],SC[i-1]];else if(a==="dn"&&i<SC.length-1)[SC[i+1],SC[i]]=[SC[i],SC[i+1]];cur=Math.min(cur,SC.length-1);list();upd()});
+$("ad").onclick=()=>{SC.push({l:"",h:"New scene",c:"",d:3,m:MOT[SC.length%5]});cur=SC.length-1;list();upd()};
+
+function build(raw){const old=SC;
+ let parts=raw.split(/[\n.!?।]+/).map(x=>x.trim()).filter(Boolean);
+ if(parts.length<3)parts=raw.split(/[,;\n]|\band\b| এবং /).map(x=>x.trim()).filter(Boolean);
+ if(parts.length<3){const w=raw.split(/\s+/);parts=[];for(let i=0;i<w.length;i+=8)parts.push(w.slice(i,i+8).join(" "))}
+ parts=parts.slice(0,8);const nws=st.sd==="news",sh=x=>{const w=x.split(/\s+/);return w.slice(0,6).join(" ")+(w.length>6?"…":"")},dur=x=>Math.min(6,Math.max(2.5,x.split(/\s+/).length*.45+1.2));
+ SC=parts.map((x,i)=>({l:i===0?(nws?"BREAKING NEWS":"HOOK"):(nws?"UPDATE "+i:"STEP "+String(i).padStart(2,"0")),h:sh(x),c:x,d:dur(x),m:MOT[i%5]}));
+ SC.push({l:"FOLLOW",h:"Follow "+st.nm,c:"Like • Share • Subscribe",d:3,m:"pop"});SC.forEach((x,i)=>{const o=old[i];if(o){x.img=o.img;x.vid=o.vid;x.vs=o.vs;x.snd=o.snd}});cur=0;T=0;list();upd();return parts.length}
+$("au").onclick=()=>{const raw=$("pr").value.trim();if(!raw)return toast("Type your idea first");stop();
+ if(/news|breaking|খবর|সংবাদ/i.test(raw)){st.sd="news";$("sd").value="news"}
+ const n=build(raw);$("log").innerHTML=`📝 Script agent: ${n+1} scenes (hook, points, call-to-action)<br>🎨 Design agent: ${$("sd").selectedOptions[0].text}, ${$("pf").selectedOptions[0].text}<br>🎞 Motion agent: ${[...new Set(SC.map(s=>s.m))].join(", ")}<br>💬 Caption agent: ${st.cap?"word-highlight captions on":"captions off"}<br>Now tweak any scene below, add your voice, then press Make &amp; Download.`;toast("Video ready. Press Play!")};
+$("pf").onchange=e=>{st.pf=e.target.value;upd()};$("sd").onchange=e=>{st.sd=e.target.value;upd()};
+$("nm").oninput=e=>{st.nm=e.target.value;upd()};$("cap").onchange=e=>{st.cap=e.target.checked;upd()};$("wm").onchange=e=>{st.wm=e.target.checked;upd()};
+
+$("vf").onchange=e=>{if(e.target.files[0]){voi.src=URL.createObjectURL(e.target.files[0]);toast("Voice added")}};
+$("mf").onchange=e=>{if(e.target.files[0]){mus.src=URL.createObjectURL(e.target.files[0]);toast("Music added")}};
+$("vv").oninput=vol;$("mv").oninput=vol;
+let mr;$("rc").onclick=async()=>{if(mr&&mr.state==="recording"){mr.stop();return}
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true});voi.removeAttribute("src");mr=new MediaRecorder(s);const ch=[];mr.ondataavailable=e=>ch.push(e.data);
+  mr.onstop=()=>{s.getTracks().forEach(x=>x.stop());stop();voi.src=URL.createObjectURL(new Blob(ch,{type:mr.mimeType}));$("rc").textContent="🎙 Record voice";toast("Voice saved. Press Play to check.")};
+  mr.start();$("rc").textContent="⏹ Stop recording";T=0;play(false)}catch(e){toast("Microphone not allowed")}};
+$("tts").onclick=()=>{const ss=window.speechSynthesis;if(!ss)return toast("Not supported here");if(ss.speaking){ss.cancel();return}const x=SC.map(s=>s.c||s.h).join(". "),u=new SpeechSynthesisUtterance(x);u.lang=/[\u0980-\u09FF]/.test(x)?"bn-IN":"en-IN";ss.speak(u)};
+
+$("ex").onclick=()=>{if(!SC.length)return;stop();aud();AC.resume();const vs=cv.captureStream(30);dest.stream.getAudioTracks().forEach(t=>vs.addTrack(t));
+ const mt=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
+ if(!mt)return toast("This browser can't export video. Try Chrome.");
+ const ch=[];rec=new MediaRecorder(vs,{mimeType:mt,videoBitsPerSecond:5e6});rec.ondataavailable=e=>ch.push(e.data);
+ rec.onstop=()=>{EXT=mt.includes("mp4")?"mp4":"webm";BLOB=new Blob(ch,{type:mt.split(";")[0]});const a=document.createElement("a");a.href=URL.createObjectURL(BLOB);a.download=`koushik-ishaan-roy-reel.${EXT}`;a.click();$("sh").disabled=false;$("ex").disabled=false;toast("✅ Video downloaded ("+EXT.toUpperCase()+")")};
+ $("ex").disabled=true;toast("Making your video, please wait "+Math.ceil(total())+" seconds…");T=0;rec.start();play(true)};
+$("sh").onclick=async()=>{try{const f=new File([BLOB],`reel.${EXT}`,{type:BLOB.type});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:"Made by "+st.nm});else toast("File sharing isn't supported here. Use Download.")}catch(e){}};
+function link(){const o={s:SC.map(({l,h,c,d,m})=>({l,h,c,d,m})),pf:st.pf,sd:st.sd,nm:st.nm};return location.href.split("?")[0].split("#")[0]+"?p="+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(o)))))}
+$("cp").onclick=()=>{const t=document.createElement("textarea");t.value=link();t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();try{document.execCommand("copy");toast("✅ Link copied (script and style only)")}catch(e){toast("Couldn't copy")}t.remove()};
+$("wa").onclick=()=>window.open("https://api.whatsapp.com/send?text="+encodeURIComponent((SC[0]?SC[0].c:"")+"\n\nMade by "+st.nm+"\n"+link()),"_blank","noopener,noreferrer");
+
+$("mm").onchange=e=>{[...e.target.files].forEach(f=>{const x={l:"",h:"",c:"",d:3,m:"fade"};SC.push(x);attach(x,f,m=>{if(m.duration)x.d=Math.max(1,Math.min(10,Math.round(m.duration*2)/2));list();upd()})});e.target.value="";cur=SC.length-1;list();upd()};
+$("dk").oninput=()=>upd();
+const TL0=[["Gemini","https://gemini.google.com","Scripts, ideas, images"],["Flow Music","https://www.flowmusic.app","Free music (check licence)"],["Pexels Videos","https://www.pexels.com/videos/","Free stock clips"],["Pixabay Music","https://pixabay.com/music/","Free music"],["Canva","https://www.canva.com","Thumbnails and graphics"],["CapCut","https://www.capcut.com","Extra edits"],["Remove.bg","https://www.remove.bg","Remove backgrounds"],["Google Antigravity","https://antigravity.google","Agent automation (computer only)"]];
+let TL;try{TL=JSON.parse(localStorage.getItem("krs_tools"))}catch(e){}if(!Array.isArray(TL))TL=TL0.slice();
+const saveT=()=>{try{localStorage.setItem("krs_tools",JSON.stringify(TL))}catch(e){}},script=()=>SC.map(x=>x.c||x.h).filter(Boolean).join("\n");
+function tools(){$("tl").innerHTML=TL.map((t,i)=>`<div class="sh" style="margin:8px 0"><span><b>${esc(t[0])}</b><br><small style="color:var(--m)">${esc(t[2]||"")}</small></span><span><button data-o="${i}">Open</button> <button class="sm" data-x="${i}">✕</button></span></div>`).join("")}
+$("tl").onclick=e=>{const o=e.target.dataset.o,x=e.target.dataset.x;if(o!=null){copy(script());window.open(TL[o][1],"_blank","noopener");toast("Script copied. Paste it in the tool.")}else if(x!=null){TL.splice(x,1);saveT();tools()}};
+$("ta").onclick=()=>{let n=$("tn").value.trim(),u=$("tu").value.trim();if(!n||!u)return toast("Add a name and a link");if(!/^https?:\/\//i.test(u))u="https://"+u;try{new URL(u)}catch(e){return toast("That link looks wrong")}TL.push([n,u,"My tool"]);saveT();tools();$("tn").value=$("tu").value=""};
+$("cs").onclick=()=>{copy(script());toast("Script copied")};
+(function init(){tools();let o=null;try{const q=new URLSearchParams(location.search).get("p");if(q)o=JSON.parse(decodeURIComponent(escape(atob(q))))}catch(e){}
+ if(o&&o.s){SC=o.s.map(s=>({...s,d:+s.d||3}));st.pf=PF[o.pf]?o.pf:"reel";st.sd=P[o.sd]?o.sd:"explainer";st.nm=o.nm||st.nm}
+ $("pf").value=st.pf;$("sd").value=st.sd;$("nm").value=st.nm;if(!SC.length)build("Type your idea. Press Auto-make. Edit every scene. Add your voice. Download and share.");list();upd();
+ if(document.fonts)Promise.all([document.fonts.load('800 40px Poppins'),document.fonts.load('700 30px "Hind Siliguri"')]).then(upd).catch(()=>{})})();
+</script></body></html>
